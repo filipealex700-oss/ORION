@@ -10,7 +10,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-import ollama
+import requests
 
 from config import BASE
 from routing import reavaliar
@@ -66,15 +66,25 @@ class Aprendizagem:
         if len(rows) < 6:
             return 0
         conversa = "\n".join(f"{'U' if p == 'user' else 'A'}: {t}" for _, p, t in rows)
-        r = ollama.chat(model=self.cfg["modelo_llm"], format="json", options={"temperature": 0},
-                        messages=[{"role": "system", "content": SISTEMA_FACTOS},
-                                  {"role": "user", "content": conversa}])
+        url = self.cfg.get("llama_url", "http://localhost:8080")
         try:
-            dados = json.loads(r["message"]["content"])
-            factos = dados.get("factos", [])[:5]
-            correcoes = dados.get("correcoes", [])[:5]
+            r = requests.post(f"{url}/v1/chat/completions", json={
+                "model": self.cfg["modelo_llm"],
+                "messages": [
+                    {"role": "system", "content": SISTEMA_FACTOS},
+                    {"role": "user", "content": conversa}
+                ],
+                "temperature": 0.0,
+                "max_tokens": 500,
+                "response_format": {"type": "json_object"}
+            }, timeout=60)
+            r.raise_for_status()
+            txt = r.json()["choices"][0]["message"]["content"]
+            dados = json.loads(txt)
         except Exception:
-            factos, correcoes = [], []
+            dados = {"factos": [], "correcoes": []}
+        factos = dados.get("factos", [])[:5]
+        correcoes = dados.get("correcoes", [])[:5]
         novos = 0
         for f in factos:
             if isinstance(f, str) and len(f) > 10 and self.mem.guardar(f).startswith("Guardado"):

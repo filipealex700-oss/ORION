@@ -21,9 +21,10 @@
     "encerra o orion",
     "adeus orion"
   ],
-  "modelo_llm": "qwen2.5:3b",
-  "modelo_codigo": "qwen2.5:3b",
+  "modelo_llm": "qwen2.5:1.5b-instruct-q4_k_m.gguf",
+  "modelo_codigo": "qwen2.5:1.5b-instruct-q4_k_m.gguf",
   "modelo_embeddings": "nomic-embed-text",
+  "llama_url": "http://localhost:8080",
   "whisper_modelo": "whisper-portuguese-finetuned",
   "whisper_device": "cuda",
   "sensibilidade_microfone": 3.0,

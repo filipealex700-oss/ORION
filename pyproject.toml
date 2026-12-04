@@ -1,0 +1,86 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "orion"
+version = "2.0.0"
+description = "ORION — personal AI assistant for Windows. Local-first, Portuguese voice, modular agent framework."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "AXIOM GUARD"},
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    # --- ORION core (assistente local) ---
+    "requests>=2.31",
+    "faster-whisper>=1.0",
+    "sounddevice>=0.5",
+    "soundfile>=0.12",
+    "numpy>=1.24",
+    "edge-tts>=6.1",
+    "pyautogui>=0.9",
+    "psutil>=5.9",
+    "beautifulsoup4>=4.12",
+    "scikit-learn>=1.4",
+    "pywin32>=306; sys_platform == 'win32'",
+    "fastapi>=0.110",
+    "uvicorn>=0.30",
+    "pydantic>=2.0",
+    "websockets>=12.0",
+    "librosa>=0.10",
+    "audiomentations>=0.30",
+    # --- framework orion/ (framework ORION) ---
+    "click>=8",
+    "croniter>=2.0",
+    "ddgs>=9.11.4",
+    "httpx>=0.27",
+    "openai>=1.30",
+    "nvidia-ml-py>=12.560.30",
+    "posthog>=3.0",
+    "python-telegram-bot>=22.8",
+    "rich>=13",
+    "tomli>=2.0; python_version < '3.11'",
+    "tomlkit>=0.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.4",
+]
+speech = [
+    "faster-whisper>=1.0",
+    "av>=11,<19",
+    "onnxruntime<1.24; python_version < '3.11'",
+    "numpy>=1.24",
+    "sounddevice>=0.5",
+    "soundfile>=0.12",
+]
+memory-faiss = [
+    "faiss-cpu>=1.7",
+    "sentence-transformers>=2.2",
+]
+orchestrator-training = ["torch>=2.0", "transformers>=4.40"]
+browser = ["playwright>=1.40"]
+sandbox-docker = ["docker>=7.0"]
+security-signing = ["cryptography>=43"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["orion"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

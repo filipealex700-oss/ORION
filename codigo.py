@@ -1,12 +1,12 @@
 """Programador do ORION: cria, edita, lê e (com confirmação) executa código local.
-Usa um modelo de código no Ollama. Os ficheiros ficam só na pasta 'projetos'."""
+Usa o modelo de código via llama.cpp API. Os ficheiros ficam só na pasta 'projetos'."""
 import datetime
 import re
 import shutil
 import subprocess
 from pathlib import Path
 
-import ollama
+import requests
 
 import juiz
 import seguranca
@@ -37,13 +37,21 @@ def _caminho(ficheiro):
 def _gerar(sistema, utilizador):
     cfg = CTX["cfg"]
     modelo = cfg.get("modelo_codigo") or cfg["modelo_llm"]
+    url = cfg.get("llama_url", "http://localhost:8080")
     try:
-        r = ollama.chat(model=modelo, options={"temperature": 0.2, "num_ctx": 8192}, keep_alive="2m",
-                        messages=[{"role": "system", "content": sistema},
-                                  {"role": "user", "content": utilizador}])
+        r = requests.post(f"{url}/v1/chat/completions", json={
+            "model": modelo,
+            "messages": [
+                {"role": "system", "content": sistema},
+                {"role": "user", "content": utilizador}
+            ],
+            "temperature": 0.2,
+            "max_tokens": 4096
+        }, timeout=120)
+        r.raise_for_status()
+        txt = r.json()["choices"][0]["message"]["content"]
     except Exception as e:
-        raise RuntimeError(f"Falha no modelo de código '{modelo}'. Corre: ollama pull {modelo} ({e})")
-    txt = r["message"]["content"]
+        raise RuntimeError(f"Falha no modelo de código '{modelo}'. Verifica se o servidor llama.cpp está a correr ({e})")
     m = re.search(r"```[\w+#-]*\n(.*?)```", txt, re.S)
     if m:
         return m.group(1).strip() + "\n"

@@ -9,13 +9,13 @@ import threading
 import time
 import unicodedata
 
-import ollama
-
 import aprendizagem
+import auto_aprendizagem  # noqa: F401  (regista ferramentas de auto-aprendizagem)
 import autonomo
 import codigo  # noqa: F401  (regista as ferramentas de código)
 import config
 import gestao
+import pensar  # noqa: F401  (regista as ferramentas de auto-aprendizagem)
 import routing
 import tools
 from brain import Cerebro
@@ -42,16 +42,14 @@ def extrair_comando(texto, cfg):
     return None
 
 
-def verificar_ollama(cfg):
+def verificar_llama(cfg):
+    import requests
     try:
-        instalados = {m.model for m in ollama.list().models}
+        url = cfg.get("llama_url", "http://localhost:8080")
+        r = requests.get(f"{url}/health", timeout=5)
+        r.raise_for_status()
     except Exception:
-        raise RuntimeError("Não consegui ligar ao Ollama. Instala-o (ollama.com) e abre-o "
-                           "(ícone junto ao relógio).")
-    for chave in ("modelo_llm", "modelo_embeddings"):
-        nome = cfg[chave]
-        if nome not in instalados and f"{nome}:latest" not in instalados:
-            raise RuntimeError(f"Falta o modelo '{nome}'. Corre no terminal:  ollama pull {nome}")
+        raise RuntimeError("Não consegui ligar ao servidor llama.cpp. Executa iniciar_llama.bat.")
 
 
 class Orion:
@@ -76,20 +74,13 @@ class Orion:
     def iniciar(self):
         cfg = self.cfg
         self.emitir("estado", "a carregar")
-        verificar_ollama(cfg)
-        instalados = {m.model for m in ollama.list().models}
-        tem = lambda nome: nome in instalados or f"{nome}:latest" in instalados
-        mc, mr = cfg.get("modelo_codigo"), cfg.get("modelo_rapido")
-        if mc and not tem(mc):
-            self.emitir("sistema", f"Falta o modelo de código '{mc}'. Para programar: ollama pull {mc}")
-        # Rota rápida não precisa de modelo próprio: sem modelo_rapido usa o principal
-        # com prompt curto (sem ferramentas) — mesmo modelo já carregado, sem troca de VRAM.
-        rapido_ok = cfg.get("roteamento", True) and (not mr or tem(mr))
-        if mr and not tem(mr):
-            self.emitir("sistema", f"Rota rápida usa o modelo principal: falta '{mr}'.")
+        verificar_llama(cfg)
+        rapido_ok = cfg.get("roteamento", True)  # Com llama.cpp, roteamento está sempre disponível
         self.defs = Definicoes(cfg)
         self.memoria = Memoria(os.path.join(config.BASE, "orion_memoria.db"), cfg["modelo_embeddings"])
-        tools.CTX.update(cfg=cfg, memoria=self.memoria, defs=self.defs, ultima={})
+        self.auto_aprend = auto_aprendizagem.AutoAprendizagem(cfg, self.memoria)
+        tools.CTX.update(cfg=cfg, memoria=self.memoria, defs=self.defs, ultima={},
+                        auto_aprend=self.auto_aprend)
         tools.carregar_plugins()
         self.voz = Voz(cfg, self.defs, self.memoria, self.emitir, modo_texto=self.modo_texto)
         tools.CTX["voz"] = self.voz
@@ -278,6 +269,7 @@ class Orion:
             tid = self.memoria.registar_traco(comando, rota, mod_usado, meta.get("ferramentas", []), lat)
             self.memoria.registar("user", comando)
             self.memoria.registar("assistant", resposta)
+            self.auto_aprend.registrar_interacao(comando, resposta, meta.get("ferramentas", []), lat)
             tools.CTX["ultima"] = {"pergunta": comando, "resposta": resposta, "trace_id": tid}
             self.emitir("estado", "a falar")
             self.voz.falar(resposta)

@@ -55,7 +55,6 @@ def main():
     ap.add_argument("--texto", action="store_true")
     ap.add_argument("--consola", action="store_true")
     ap.add_argument("--minimizado", action="store_true")
-    ap.add_argument("--web", action="store_true", help="inicia interface web")
     ap.add_argument("--preset", help="leve | equilibrado | potente (ajusta modelos ao teu hardware)")
     ap.add_argument("--descarregar", action="store_true", help="com --preset: descarrega os modelos")
     args = ap.parse_args()
@@ -71,11 +70,7 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
 
     cfg = config.carregar()
-    if args.web:
-        import subprocess
-        web_script = os.path.join(config.BASE, "orion_web", "app.py")
-        subprocess.run([sys.executable, web_script, "--config", os.path.join(config.BASE, "config.json")])
-    elif args.texto or args.consola:
+    if args.texto or args.consola:
         _consola(cfg, texto=args.texto)
     else:
         import gui

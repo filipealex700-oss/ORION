@@ -1,7 +1,10 @@
 # ORION — assistente pessoal local (Windows)
 
-Corre no teu PC, sem APIs externas: cérebro (Ollama), ouvidos (Whisper), voz (SAPI do Windows), memória (SQLite).
-Internet só é precisa na instalação.
+Corre no teu PC, sem APIs externas: cérebro (llama.cpp com GPU), ouvidos (Whisper), voz (Edge TTS/SAPI), memória (SQLite).
+Internet só é precisa na instalação (e para pesquisa/preços).
+
+O pacote `orion/` contém o framework de agentes (Apache-2.0) e `orion/app/` a camada de
+aplicação (OrionSystem). O núcleo em execução continua a ser `nucleo.py` + `brain.py` (Cerebro).
 
 ## Configurado para GTX 1660 (6 GB VRAM) · Ryzen 5 5600X · 32 GB RAM
 - **LLM `qwen2.5:3b` na placa gráfica** (~2 GB): cabe inteiro na VRAM — respostas em ~0.5-15s.
@@ -13,16 +16,16 @@ Internet só é precisa na instalação.
 - Roteamento por palavras-chave + rede neural (`routing.py`, `modelos/router_nn.pkl` via `treinar_router.py`).
 - Contexto 512 tokens e `keep_alive` 30 min para o Ollama não descarregar os modelos.
 
-## Novo: arquitetura inspirada no OpenJarvis
+## Novo: arquitetura inspirada no ORION
 Presets por hardware (`python main.py --preset equilibrado --descarregar`), roteamento rápido/principal, traços e métricas,
 skills em `skills\*.md` e `avaliar.py` para comparar modelos no teu PC. Vê `ARQUITETURA.md`.
 
 ## Instalar e arrancar
-1. Python 3.10+ ("Add to PATH") e Ollama (ollama.com), com o Ollama aberto.
-2. `instalar.bat` (pacotes) e depois `ollama pull qwen2.5:3b phi3:mini nomic-embed-text`.
+1. Python 3.10+ ("Add to PATH"), Ollama (ollama.com, para embeddings) e llama.cpp.
+2. `instalar.bat` (pacotes) e `ollama pull nomic-embed-text`.
 3. `cp config.example.json config.json` e ajusta os caminhos (obsidian, pastas protegidas).
-4. `iniciar.bat` abre a **interface web** (http://127.0.0.1:8765). `iniciar_gui.bat` abre a janela desktop.
-5. `iniciar_texto.bat` é um modo de teste só com teclado.
+4. `iniciar_tudo.bat` arranca llama.cpp + Ollama + ORION. Ou `iniciar.bat` para a janela.
+5. `iniciar.bat --texto` é um modo de teste só com teclado; `iniciar_core.bat` corre o novo `orion.app` em consola.
 
 ## Whisper fine-tuned (opcional, para treinar o teu próprio)
 1. `python fine_tune_whisper.py --cv_dir <pasta-do-corpus> --epochs 20 --merge`
@@ -47,12 +50,6 @@ Duplo clique em `build_exe.bat` (depois do `instalar.bat`). Demora alguns minuto
 - Velocidade da fala, "Testar voz", "Vozes" (as instaladas), microfone on/off, modo só texto, "Iniciar com o Windows",
   "Aprovar ferramentas" (rever código que ela escreveu).
 - Painel da direita: ações executadas, trabalhos em segundo plano e o que ela aprendeu.
-
-## Interface web
-- A interface web oferece a mesma funcionalidade que a janela, mas num navegador.
-- **Personalização visual**: edita a secção `web.tema` no `config.json` para mudar cores (primário, secundário, fundo, texto, bordas, sucesso, erro, aviso).
-- **Configuração do servidor**: define `web.host` e `web.porta` no `config.json` para mudar o endereço e porta.
-- **Acesso pela rede**: para aceder de outros dispositivos, define `ORION_WEB_TOKEN` como variável de ambiente com pelo menos 24 caracteres.
 
 ### Vozes
 Por padrão usa as vozes do Windows (SAPI, offline). Escolhe por género e idioma (816 = PT-PT, 416 = PT-BR). O que existe depende do teu Windows:

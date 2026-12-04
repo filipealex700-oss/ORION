@@ -6,7 +6,8 @@ import time
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
-import arranque
+from utils import arranque
+import preparacao
 import tools
 from nucleo import Orion
 
@@ -46,6 +47,15 @@ class Janela:
         self.nivel.pack(side="left", padx=8)
         self.voz_lbl = tk.Label(topo, text="", bg=C["painel"], fg=C["cinza"], font=("Segoe UI", 9))
         self.voz_lbl.pack(side="right", padx=12)
+
+        self.setup = tk.Frame(r, bg=C["painel"])
+        self.setup.pack(fill="x", padx=10, pady=(0, 6))
+        self.passos_lbl = []
+        for txt in ("Ollama — embeddings", "API llama.cpp — LLM", "Preparação da IA"):
+            l = tk.Label(self.setup, text=f"○ {txt}", bg=C["painel"], fg=C["cinza"],
+                         font=("Segoe UI", 10), anchor="w")
+            l.pack(fill="x", padx=8, pady=1)
+            self.passos_lbl.append(l)
 
         ctrl = tk.Frame(r, bg=C["fundo"])
         ctrl.pack(fill="x", padx=10, pady=6)
@@ -107,6 +117,11 @@ class Janela:
     # ---------------------------------------------------------------- eventos
     def _arranque(self):
         try:
+            def reportar(i, estado, msg):
+                self.q.put(("passo", (i, estado, msg), {}))
+            if not preparacao.verificar_e_preparar(reportar):
+                self.q.put(("setup_erro", "A preparação falhou — os serviços não ficaram prontos.", {}))
+                return
             self.orion.iniciar()
         except Exception as e:
             self.q.put(("erro", str(e), {}))
@@ -122,9 +137,25 @@ class Janela:
         self.nivel["value"] = min(100, (getattr(voz, "nivel", 0) or 0) * 500)
         self.root.after(80, self._bombear)
 
+    _PASSOS = ("Ollama — embeddings", "API llama.cpp — LLM", "Preparação da IA")
+    _MARCAS = {"pendente": "○", "a_trabalhar": "◌", "ok": "✓", "aviso": "!", "erro": "✕"}
+    _CORES = {"pendente": "cinza", "a_trabalhar": "azul", "ok": "verde", "aviso": "laranja", "erro": "vermelho"}
+
+    def _passo(self, i, estado, msg):
+        marca = self._MARCAS.get(estado, "○")
+        cor = self._CORES.get(estado, "cinza")
+        self.passos_lbl[i].configure(
+            text=f"{marca} {i + 1}. {self._PASSOS[i]} — {msg}", fg=C[cor])
+
     def _evento(self, t, x, k):
         nome = self.cfg["nome"]
-        if t == "estado" and x in ESTADOS:
+        if t == "passo":
+            self._passo(*x)
+        elif t == "setup_erro":
+            self.estado.configure(text="Preparação falhou", fg=C["vermelho"])
+            if messagebox.askretrycancel(nome, x + "\n\nTentar novamente?"):
+                threading.Thread(target=self._arranque, daemon=True).start()
+        elif t == "estado" and x in ESTADOS:
             txt, cor = ESTADOS[x]
             self.estado.configure(text=txt, fg=C[cor])
         elif t == "ouvi":
@@ -144,6 +175,7 @@ class Janela:
         elif t == "voz":
             self.voz_lbl.configure(text=f"Voz: {x}")
         elif t == "iniciado":
+            self.setup.pack_forget()
             d = self.orion.defs
             self.genero.set(d["genero"])
             self.vel.set(d["velocidade"])

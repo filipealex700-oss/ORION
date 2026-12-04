@@ -311,7 +311,8 @@ def pesquisar_respostas(consulta="", max_resultados=5, **kw):
 
 @ferramenta("preco_cripto", "Devolve o preço ATUAL de criptomoedas (Bitcoin, Ethereum, etc.) em euros e dólares. "
             "Use para perguntas de preço de cripto — mais fiável e rápido que pesquisa web.",
-            {"moeda": "bitcoin | ethereum | solana | ... (por defeito bitcoin)"})
+            {"moeda": "NOME DA CRIPTOMOEDA (ex: bitcoin, ethereum, solana) — NÃO é a moeda de conversão. "
+                      "Os preços são sempre devolvidos em EUR e USD"})
 def preco_cripto(moeda="bitcoin"):
     ids = {"bitcoin": "bitcoin", "ethereum": "ethereum", "solana": "solana",
            "cardano": "cardano", "dogecoin": "dogecoin", "bnb": "binancecoin",

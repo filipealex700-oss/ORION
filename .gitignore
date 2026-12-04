@@ -34,10 +34,9 @@ DataSET/
 
 # === Dados pessoais / utilizador ===
 Vault/
-orion_core/*
-!orion_core/LEIA-ME.md
 projetos/
 pdfs para projetos/
+treino_auto/
 *.db
 *.db-journal
 *.sqlite*

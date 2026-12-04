@@ -10,7 +10,7 @@ import os
 import re
 import time
 
-import ollama
+import requests
 
 from config import BASE
 from dbutil import DBSeguro
@@ -84,13 +84,22 @@ def verificacoes_estaticas(codigo, sufixo):
 
 def criticar(cfg, pedido, codigo, ficheiro):
     modelo = cfg.get("juiz", {}).get("modelo_critico") or cfg["modelo_llm"]
+    url = cfg.get("llama_url", "http://localhost:8080")
     try:
-        r = ollama.chat(model=modelo, format="json", keep_alive="2m",
-                        options={"temperature": 0.1, "num_ctx": 8192},
-                        messages=[{"role": "system", "content": SISTEMA_CRITICO},
-                                  {"role": "user", "content": f"Ficheiro: {ficheiro}\nPedido: {pedido}\n\n"
-                                                              f"CÓDIGO:\n```\n{codigo[:12000]}\n```"}])
-        d = json.loads(r["message"]["content"])
+        r = requests.post(f"{url}/v1/chat/completions", json={
+            "model": modelo,
+            "messages": [
+                {"role": "system", "content": SISTEMA_CRITICO},
+                {"role": "user", "content": f"Ficheiro: {ficheiro}\nPedido: {pedido}\n\n"
+                                             f"CÓDIGO:\n```\n{codigo[:12000]}\n```"}
+            ],
+            "temperature": 0.1,
+            "max_tokens": 2048,
+            "response_format": {"type": "json_object"}
+        }, timeout=120)
+        r.raise_for_status()
+        txt = r.json()["choices"][0]["message"]["content"]
+        d = json.loads(txt)
         probs = [{"gravidade": str(p.get("gravidade", "baixa")).lower(), "origem": "critico",
                   "descricao": str(p.get("descricao", ""))[:400]}
                  for p in d.get("problemas", []) if isinstance(p, dict) and p.get("descricao")]

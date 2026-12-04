@@ -72,16 +72,29 @@ class ASR:
             self._faster("small")
 
     def _faster(self, alvo):
-        # DLLs CUDA do pip (nvidia-*) nem sempre estão no PATH (ex.: fora do iniciar.bat)
-        nvidia = os.path.join(BASE, "venv", "Lib", "site-packages", "nvidia")
-        if os.path.isdir(nvidia):
-            for pkg in os.listdir(nvidia):
-                bindir = os.path.join(nvidia, pkg, "bin")
-                if os.path.isdir(bindir):
+        # DLLs CUDA do pip (nvidia-*, torch/lib, ctranslate2) nem sempre estão no PATH
+        # Tenta venv310 primeiro (CUDA), depois venv (CPU)
+        for venv_name in ["venv310", "venv"]:
+            sp = os.path.join(BASE, venv_name, "Lib", "site-packages")
+            nvidia = os.path.join(sp, "nvidia")
+            if os.path.isdir(nvidia):
+                for pkg in os.listdir(nvidia):
+                    bindir = os.path.join(nvidia, pkg, "bin")
+                    if os.path.isdir(bindir):
+                        try:
+                            os.add_dll_directory(bindir)
+                        except (AttributeError, OSError):
+                            os.environ["PATH"] = bindir + os.pathsep + os.environ["PATH"]
+            # torch/lib tem cublas64_12/cudart64_12; ctranslate2/ tem cudnn64_9.
+            # O ctranslate2 resolve as DLLs CUDA via PATH — é preciso pôr no PATH
+            # (add_dll_directory sozinho não chega para a carga tardia na inferência).
+            for extra in (os.path.join(sp, "torch", "lib"), os.path.join(sp, "ctranslate2")):
+                if os.path.isdir(extra):
+                    os.environ["PATH"] = extra + os.pathsep + os.environ["PATH"]
                     try:
-                        os.add_dll_directory(bindir)
+                        os.add_dll_directory(extra)
                     except (AttributeError, OSError):
-                        os.environ["PATH"] = bindir + os.pathsep + os.environ["PATH"]
+                        pass
         from faster_whisper import WhisperModel
         th = int(self.cfg.get("whisper_threads", 4))  # Reduzido de 8 para 4
         try:

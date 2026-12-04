@@ -1,11 +1,11 @@
-"""Cérebro: LLM local (Ollama) + persona JARVIS (feminina ou masculina) + ferramentas + skills."""
+"""Cérebro: LLM local (llama.cpp via API) + persona ORION (feminina ou masculina) + ferramentas + skills."""
 import datetime
 import json
 import re
 import time
 
 import numpy as np
-import ollama
+import requests
 
 from routing import CORE as FERRAMENTAS_CORE
 
@@ -65,22 +65,31 @@ class Cerebro:
         self.max_hist = 3  # Reduzido de 6 para 3
         self.ultimo = {}
         self._tool_embs = None
+        self.llama_url = cfg.get("llama_url", "http://localhost:8080")
 
     def _sistema(self, memorias, com_ferramentas=True, skill=None, extra_rota="", somente=None):
         c = self.cfg
         fem = self.defs.get("genero", "feminino") == "feminino"
         o = "a" if fem else "o"
         agora = datetime.datetime.now()
-        mem_txt = "\n".join(f"- {m}" for m in memorias[:2]) or "(nenhuma)"
+        mem_txt = "\n".join(f"- {m}" for m in memorias[:3]) or "(nenhuma)"
 
-        # Otimização extrema: prompt ultra-curto
-        topo = f"Você é {o} {c['nome']}. Trate o utilizador por \"{c['tratamento']}\"."
-        topo += (f" Data: {DIAS[agora.weekday()]}, {agora:%d/%m/%Y}. Hora: {agora:%H:%M}."
-                 " Responda em 1-2 frases em português de Portugal.")
+        # Prompt estilo Gemini: natural, conversacional, detalhado
+        topo = f"Você é {o} {c['nome']}, um assistente pessoal inteligente e prestável."
+        topo += f" Trate o utilizador por \"{c['tratamento']}\" de forma calorosa e natural."
+        topo += (f"\nData atual: {DIAS[agora.weekday()]}, {agora:%d/%m/%Y} às {agora:%H:%M}.")
+        topo += "\n\nESTILO DE RESPOSTA (estilo Gemini):"
+        topo += "\n- Seja conversacional e natural, como se estivesse a falar com um amigo"
+        topo += "\n- Use exemplos e analogias quando apropriado"
+        topo += "\n- Explique o 'porquê' das coisas, não apenas o 'o quê'"
+        topo += "\n- Seja detalhado mas não excessivo - vá direto ao ponto"
+        topo += "\n- Use linguagem clara e acessível"
+        topo += "\n- Se não souber algo, seja honesto e ofereça alternativas"
+        topo += "\n- Mantenha um tom amigável e prestável"
         topo += f" {self.extra} {extra_rota}"
 
         if not com_ferramentas:
-            return topo + f"\nMemórias: {mem_txt}\nResponda com JSON: {{\"fala\": \"...\", \"acao\": null}}"
+            return topo + f"\n\nMemórias do utilizador:\n{mem_txt}\n\nResponda de forma natural e conversacional."
 
         itens = self.ferramentas.items() if somente is None else \
             ((n, f) for n, f in self.ferramentas.items() if n in somente)
@@ -89,13 +98,27 @@ class Cerebro:
             lista.append(f"- {nome}: {f['descricao']}")
 
         return f"""{topo}
-Memórias: {mem_txt}
 
-Ferramentas:
-{chr(10).join(lista[:8])}
+Memórias do utilizador:
+{mem_txt}
 
-Responda com JSON: {{"fala": "...", "acao": {{"nome": "...", "args": {{...}}}}}}
-Use ferramentas apenas se necessário."""
+Ferramentas disponíveis:
+{chr(10).join(lista[:12])}
+
+FORMATO DE RESPOSTA (OBRIGATÓRIO):
+Responde SEMPRE em JSON válido, exatamente neste formato:
+{{"fala": "a tua resposta ao utilizador", "acao": null}}
+
+Se precisares de uma ferramenta:
+{{"fala": "explicação breve do que vais fazer", "acao": {{"nome": "nome_da_ferramenta", "args": {{"arg": "valor"}}}}}}
+
+Regras do formato:
+- "fala" é o texto que o utilizador ouve/lê — natural e conversacional
+- "acao" é null quando não usas ferramenta
+- Nunca uses o nome da ferramenta como chave do JSON
+- Após receber [RESULTADO DA FERRAMENTA], responde com acao null e a resposta final em "fala"
+
+{REGRAS}"""
 
     @staticmethod
     def _parse(bruto):
@@ -169,10 +192,15 @@ Use ferramentas apenas se necessário."""
         for _ in range(2):
             try:
                 ctx = 512 if not com_ferramentas else self.cfg.get("contexto", 256)
-                r = ollama.chat(model=modelo, messages=msgs, format="json",
-                                options={"temperature": 0.0, "num_ctx": ctx, "num_predict": 160},
-                                keep_alive=self.cfg.get("keep_alive", "30m"))
-                bruto = r["message"]["content"]
+                r = requests.post(f"{self.llama_url}/v1/chat/completions", json={
+                    "model": modelo,
+                    "messages": msgs,
+                    "temperature": 0.0,
+                    "max_tokens": 160,
+                    "response_format": {"type": "json_object"}
+                }, timeout=60)
+                r.raise_for_status()
+                bruto = r.json()["choices"][0]["message"]["content"]
             except Exception as e:
                 fala = f"Ocorreu um erro ao comunicar com o modelo '{modelo}': {e}"
                 self.hist += [{"role": "user", "content": texto}, {"role": "assistant", "content": fala}]

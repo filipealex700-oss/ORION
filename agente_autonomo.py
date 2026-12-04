@@ -10,12 +10,12 @@ import ollama
 # Configurações do ambiente ORION
 BASE_DIR = Path(__file__).resolve().parent
 VAULT_DIR = BASE_DIR / "Vault" / "ORION"
-PENDENTES_DIR = BASE_DIR / "orion_core" / "pendentes"
-PLUGINS_DIR = BASE_DIR / "orion_core" / "plugins"
-PESQUISAS_DIR = BASE_DIR / "orion_core" / "pesquisas"
-PESQUISAS_CONCLUIDAS_DIR = BASE_DIR / "orion_core" / "pesquisas_concluidas"
-SUGESTOES_DIR = BASE_DIR / "orion_core" / "sugestoes"
-APROVADAS_DIR = BASE_DIR / "orion_core" / "aprovadas"
+PENDENTES_DIR = BASE_DIR / "orion_dados" / "pendentes"
+PLUGINS_DIR = BASE_DIR / "orion_dados" / "plugins"
+PESQUISAS_DIR = BASE_DIR / "orion_dados" / "pesquisas"
+PESQUISAS_CONCLUIDAS_DIR = BASE_DIR / "orion_dados" / "pesquisas_concluidas"
+SUGESTOES_DIR = BASE_DIR / "orion_dados" / "sugestoes"
+APROVADAS_DIR = BASE_DIR / "orion_dados" / "aprovadas"
 DATASETS_DIR = BASE_DIR / "datasets"
 MODELO_CODIGO = "qwen2.5:3b"  # Modelo leve para economizar CPU
 

@@ -18,7 +18,7 @@ painel web FastAPI, módulo Rust para embeddings.
 ## Regras importantes
 
 - **Nunca commitar**: `.env`, `config.json` (usar `config.example.json`), `*.db`, `modelos/` binários,
-  `whisper-portuguese-finetuned/` (adaptador regenerável), datasets, venvs, `Vault/`, `projetos/`, `orion_core/`.
+  `whisper-portuguese-finetuned/` (adaptador regenerável), datasets, venvs, `Vault/`, `projetos/`, `orion/` (pacote do framework).
 - Caminhos sempre relativos a `config.BASE`/`__file__` — nunca paths absolutos de máquina.
 - Windows-first: PowerShell/Batch. `.bat` na raiz são os launchers.
 - Whisper: preferir CTranslate2 (`model.bin`) como motor principal; HF/Transformers é fallback.
