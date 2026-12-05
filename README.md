@@ -3,35 +3,36 @@
 Corre no teu PC, sem APIs externas: cérebro (llama.cpp com GPU), ouvidos (Whisper), voz (Edge TTS/SAPI), memória (SQLite).
 Internet só é precisa na instalação (e para pesquisa/preços).
 
-O pacote `orion/` contém o framework de agentes (Apache-2.0) e `orion/app/` a camada de
-aplicação (OrionSystem). O núcleo em execução continua a ser `nucleo.py` + `brain.py` (Cerebro).
+O núcleo é `nucleo.py` + `brain.py` (Cerebro); `main.py` arranca a aplicação.
+O framework de agentes que vivia em `orion/` foi arquivado em
+[axiom-framework](https://github.com/filipealex700-oss/axiom-framework) — não é usado por esta app.
 
 ## Configurado para GTX 1660 (6 GB VRAM) · Ryzen 5 5600X · 32 GB RAM
 - **LLM `qwen2.5:3b` na placa gráfica** (~2 GB): cabe inteiro na VRAM — respostas em ~0.5-15s.
   O `qwen2.5:7b` foi testado e era ~5-10x mais lento por falta de VRAM.
 - **Whisper `small` fine-tuned em português (CT2)** em `modelos/whisper-portuguese-finetuned/` —
   corre no GPU via faster-whisper (~0.5s/clip). O adaptador LoRA original está em
-  `whisper-portuguese-finetuned/` (excluído do repo — regenera-se com `fine_tune_whisper.py`).
+  `whisper-portuguese-finetuned/` (excluído do repo — regenera-se com `scripts/fine_tune_whisper.py`).
 - **Voz Edge TTS** (`voz_provider: "edge"`, pt-PT-RaquelNeural) com fallback automático para SAPI.
-- Roteamento por palavras-chave + rede neural (`routing.py`, `modelos/router_nn.pkl` via `treinar_router.py`).
+- Roteamento por palavras-chave + rede neural (`routing.py`, `modelos/router_nn.pkl` via `scripts/treinar_router.py`).
 - Contexto 512 tokens e `keep_alive` 30 min para o Ollama não descarregar os modelos.
 
-## Novo: arquitetura inspirada no ORION
+## Arquitetura
 Presets por hardware (`python main.py --preset equilibrado --descarregar`), roteamento rápido/principal, traços e métricas,
-skills em `skills\*.md` e `avaliar.py` para comparar modelos no teu PC. Vê `ARQUITETURA.md`.
+skills em `skills\*.md` e `utils/avaliar.py` para comparar modelos no teu PC. Vê `docs/ARQUITETURA.md`.
 
 ## Instalar e arrancar
 1. Python 3.10+ ("Add to PATH"), Ollama (ollama.com, para embeddings) e llama.cpp.
 2. `instalar.bat` (pacotes) e `ollama pull nomic-embed-text`.
 3. `cp config.example.json config.json` e ajusta os caminhos (obsidian, pastas protegidas).
 4. `iniciar_tudo.bat` arranca llama.cpp + Ollama + ORION. Ou `iniciar.bat` para a janela.
-5. `iniciar.bat --texto` é um modo de teste só com teclado; `iniciar_core.bat` corre o novo `orion.app` em consola.
+5. `iniciar.bat --texto` é um modo de teste só com teclado.
 
 ## Whisper fine-tuned (opcional, para treinar o teu próprio)
-1. `python fine_tune_whisper.py --cv_dir <pasta-do-corpus> --epochs 20 --merge`
+1. `python scripts/fine_tune_whisper.py --cv_dir <pasta-do-corpus> --epochs 20 --merge`
    — treina LoRA no whisper-small com Common Voice e grava o adaptador em `whisper-portuguese-finetuned/`.
-2. `python build_ct2.py` — funde o LoRA no modelo base (HF completo).
-3. `python run_ct2_convert.py` (no venv com transformers 5.x + ctranslate2) — gera o modelo CT2.
+2. `python scripts/build_ct2.py` — funde o LoRA no modelo base (HF completo).
+3. `python scripts/run_ct2_convert.py` (no venv com transformers 5.x + ctranslate2) — gera o modelo CT2.
 4. Copia `model.bin`, `config.json`, `vocabulary.json` do CT2 para `modelos/whisper-portuguese-finetuned/`.
 Sem este modelo, o ORION usa o `small` standard do faster-whisper (a configurar em `whisper_modelo`).
 

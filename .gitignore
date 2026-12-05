@@ -61,3 +61,10 @@ temp_*
 *.tmp
 thumbs.db
 .DS_Store
+
+# === Ferramentas ===
+.ruff_cache/
+dist/
+build/
+__pycache__/
+*.pyc
