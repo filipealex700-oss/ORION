@@ -70,7 +70,7 @@ class Seguranca:
     def __init__(self, cfg):
         self.cfg = cfg
         self.sc = cfg.get("seguranca", {})
-        self.db = DBSeguro(os.path.join(BASE, "orion_seguranca.db"))
+        self.db = DBSeguro(os.path.join(BASE, "dados", "orion_seguranca.db"))
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS auditoria(
                 id INTEGER PRIMARY KEY, ts REAL, ferramenta TEXT, args TEXT, resultado TEXT, origem TEXT);

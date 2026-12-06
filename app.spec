@@ -3,7 +3,7 @@
 
 a = Analysis(
     ['main.py'],
-    pathex=[],
+    pathex=['.', 'app'],
     binaries=[],
     datas=[
         ('config.json', '.'),

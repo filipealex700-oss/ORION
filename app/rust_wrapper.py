@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 # Caminho para a DLL compilada
-DLL_PATH = Path(__file__).parent / "rust_modules" / "target" / "release" / "orion_rust.dll"
+DLL_PATH = Path(__file__).parent.parent / "rust_modules" / "target" / "release" / "orion_rust.dll"
 
 # Carregar DLL
 try:

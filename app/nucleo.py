@@ -77,7 +77,7 @@ class Orion:
         verificar_llama(cfg)
         rapido_ok = cfg.get("roteamento", True)  # Com llama.cpp, roteamento está sempre disponível
         self.defs = Definicoes(cfg)
-        self.memoria = Memoria(os.path.join(config.BASE, "orion_memoria.db"), cfg["modelo_embeddings"])
+        self.memoria = Memoria(os.path.join(config.BASE, "dados", "orion_memoria.db"), cfg["modelo_embeddings"])
         self.auto_aprend = auto_aprendizagem.AutoAprendizagem(cfg, self.memoria)
         tools.CTX.update(cfg=cfg, memoria=self.memoria, defs=self.defs, ultima={},
                         auto_aprend=self.auto_aprend)

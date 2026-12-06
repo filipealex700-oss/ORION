@@ -1,9 +1,11 @@
 """Teste local de modelos: vê qual escolhe melhor as ferramentas e quão rápido é no TEU PC.
 python avaliar.py                      (usa o modelo_llm do config)
 python avaliar.py llama3.1:8b qwen2.5:14b   (compara vários)"""
+import os
 import sys
 import time
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app"))
 import config
 import tools
 import gestao, codigo, autonomo, aprendizagem, routing  # noqa: F401,E401  (registam as ferramentas)

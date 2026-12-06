@@ -18,7 +18,7 @@ from sklearn.model_selection import cross_val_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app"))
 import config  # noqa: E402
 
 ROTAS = ["rapido", "principal", "codigo", "seguranca", "financas"]
@@ -90,7 +90,7 @@ def _norm(a):
 
 def main():
     cfg = config.carregar()
-    db = sqlite3.connect(os.path.join(config.BASE, "orion_memoria.db"))
+    db = sqlite3.connect(os.path.join(config.BASE, "dados", "orion_memoria.db"))
     rows = db.execute("SELECT pergunta, rota FROM tracos WHERE pergunta IS NOT NULL AND rota IS NOT NULL").fetchall()
     X_txt, y = [], []
     for p, r in rows:

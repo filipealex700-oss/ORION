@@ -34,7 +34,7 @@ SISTEMA_CRITICO = (
 
 
 def _db():
-    db = DBSeguro(os.path.join(BASE, "orion_juiz.db"))
+    db = DBSeguro(os.path.join(BASE, "dados", "orion_juiz.db"))
     db.executescript("""CREATE TABLE IF NOT EXISTS revisoes(
         id INTEGER PRIMARY KEY, ts REAL, ficheiro TEXT, pedido TEXT, rondas INTEGER, veredicto TEXT,
         pontuacao REAL, problemas TEXT, resumo TEXT, modelo_critico TEXT)""")

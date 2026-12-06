@@ -61,7 +61,7 @@ class Autonomo:
     def __init__(self, cfg, emitir, ocupado, falar, criar_cerebro, ocioso=None):
         self.cfg, self.emitir, self.ocupado = cfg, emitir, ocupado
         self.falar, self.criar_cerebro, self.ocioso = falar, criar_cerebro, ocioso
-        self.db = DBSeguro(os.path.join(BASE, "orion_jobs.db"))
+        self.db = DBSeguro(os.path.join(BASE, "dados", "orion_jobs.db"))
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS jobs(
                 id INTEGER PRIMARY KEY, nome TEXT, modo TEXT, tipo TEXT, quando TEXT,

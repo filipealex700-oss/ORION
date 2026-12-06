@@ -4,7 +4,7 @@ import sys
 
 # Quando empacotado em .exe, os dados ficam na pasta do executável (gravável).
 BASE = (os.path.dirname(sys.executable) if getattr(sys, "frozen", False)
-        else os.path.dirname(os.path.abspath(__file__)))
+        else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Segredos que vêm do ficheiro .env (nunca do config.json)
 SEGREDOS = {

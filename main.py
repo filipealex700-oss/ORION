@@ -9,6 +9,9 @@ import os
 import sys
 import threading
 
+# Os módulos da aplicação vivem em app/
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "app"))
+
 import config
 
 
@@ -64,7 +67,7 @@ def main():
         return
 
     if getattr(sys, "frozen", False) or sys.stdout is None:  # .exe sem consola: guarda o registo num ficheiro
-        log = open(os.path.join(config.BASE, "orion.log"), "a", encoding="utf-8", buffering=1)
+        log = open(os.path.join(config.BASE, "dados", "orion.log"), "a", encoding="utf-8", buffering=1)
         sys.stdout = sys.stderr = log
     elif hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")

@@ -7,7 +7,7 @@ from config import BASE
 from dbutil import DBSeguro
 from tools import ferramenta
 
-db = DBSeguro(os.path.join(BASE, "orion_gestao.db"))
+db = DBSeguro(os.path.join(BASE, "dados", "orion_gestao.db"))
 db.executescript("""
 CREATE TABLE IF NOT EXISTS tarefas(
     id INTEGER PRIMARY KEY, titulo TEXT, prazo TEXT, estado TEXT DEFAULT 'pendente',

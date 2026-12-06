@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-cd /d "%~dp0"
+cd /d "%~dp0.."
 echo === A criar o executavel do ORION (demora alguns minutos) ===
 call venv\Scripts\activate || (echo Corre primeiro o instalar.bat & pause & exit /b 1)
 pip install pyinstaller || (pause & exit /b 1)
